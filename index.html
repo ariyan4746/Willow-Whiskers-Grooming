@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Willow & Whiskers — Mobile Pet Grooming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:   '#F7F4EE',
+            sage:    '#6B7C5C',
+            'sage-light': '#8A9E78',
+            'sage-dark':  '#3D4A2E',
+            tan:     '#C9B99A',
+            'tan-light': '#E8DDD0',
+            'warm-gray': '#2C2C2C',
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body:    ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            '4xl': '2rem',
+            '5xl': '2.5rem',
+          },
+          boxShadow: {
+            'sage-glow': '0 0 30px rgba(107,124,92,0.35)',
+            'card':      '0 4px 30px rgba(44,44,44,0.08)',
+            'card-hover':'0 16px 50px rgba(44,44,44,0.16)',
+          },
+          keyframes: {
+            'float': {
+              '0%,100%': { transform: 'translateY(0px)' },
+              '50%':     { transform: 'translateY(-10px)' },
+            },
+            'bounce-paw': {
+              '0%,100%': { transform: 'scale(1)' },
+              '40%':     { transform: 'scale(1.12)' },
+              '60%':     { transform: 'scale(0.96)' },
+            },
+            'slide-up': {
+              '0%':   { opacity: '0', transform: 'translateY(32px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            'fade-in': {
+              '0%':   { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            'leaf-sway': {
+              '0%,100%': { transform: 'rotate(-4deg) scale(1)' },
+              '50%':     { transform: 'rotate(4deg) scale(1.05)' },
+            },
+            'drip': {
+              '0%':   { transform: 'translateY(-6px) scale(0.9)', opacity: '0' },
+              '50%':  { opacity: '1' },
+              '100%': { transform: 'translateY(6px) scale(1.05)', opacity: '0' },
+            },
+            'pulse-ring': {
+              '0%':   { transform: 'scale(1)', opacity: '0.6' },
+              '100%': { transform: 'scale(1.45)', opacity: '0' },
+            },
+          },
+          animation: {
+            'float':      'float 4s ease-in-out infinite',
+            'float-slow': 'float 6s ease-in-out infinite',
+            'bounce-paw': 'bounce-paw 1.8s ease-in-out infinite',
+            'slide-up':   'slide-up 0.7s ease forwards',
+            'fade-in':    'fade-in 0.9s ease forwards',
+            'leaf-sway':  'leaf-sway 5s ease-in-out infinite',
+            'drip':       'drip 2.4s ease-in-out infinite',
+            'pulse-ring': 'pulse-ring 1.4s ease-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ─── Base ─── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #F7F4EE;
+      font-family: 'Inter', sans-serif;
+      color: #2C2C2C;
+      overflow-x: hidden;
+    }
+
+    /* ─── Scroll reveal ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ─── Header ─── */
+    #site-header {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(247,244,238,0.88);
+      border-bottom: 1px solid rgba(201,185,154,0.3);
+      transition: box-shadow 0.3s ease;
+    }
+    #site-header.scrolled {
+      box-shadow: 0 4px 24px rgba(44,44,44,0.10);
+    }
+
+    /* ─── Paw CTA button ─── */
+    .btn-paw {
+      position: relative;
+      background: #6B7C5C;
+      color: #F7F4EE;
+      border-radius: 50px;
+      padding: 0.65rem 1.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-paw:hover {
+      background: #3D4A2E;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(107,124,92,0.4);
+    }
+    .btn-paw .paw-icon {
+      display: inline-block;
+      animation: bounce-paw 1.8s ease-in-out infinite;
+    }
+    .btn-paw-outline {
+      background: transparent;
+      color: #6B7C5C;
+      border: 2px solid #6B7C5C;
+      border-radius: 50px;
+      padding: 0.65rem 1.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.25s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-paw-outline:hover {
+      background: #6B7C5C;
+      color: #F7F4EE;
+      transform: translateY(-2px);
+    }
+
+    /* ─── Pulse ring on CTA ─── */
+    .pulse-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .pulse-wrap::before,
+    .pulse-wrap::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50px;
+      border: 2px solid rgba(107,124,92,0.5);
+      animation: pulse-ring 1.8s ease-out infinite;
+      pointer-events: none;
+    }
+    .pulse-wrap::after {
+      animation-delay: 0.6s;
+    }
+
+    /* ─── Hero ─── */
+    .hero-img-wrap {
+      position: relative;
+      border-radius: 2.5rem;
+      overflow: hidden;
+    }
+    .hero-img-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(107,124,92,0.15) 0%, transparent 60%);
+      border-radius: 2.5rem;
+    }
+
+    /* ─── Service cards ─── */
+    .service-card {
+      background: #fff;
+      border-radius: 1.75rem;
+      padding: 2rem;
+      border: 1px solid rgba(201,185,154,0.25);
+      box-shadow: 0 4px 30px rgba(44,44,44,0.07);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(107,124,92,0.07);
+      transition: transform 0.4s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(44,44,44,0.14);
+    }
+    .service-card:hover::before {
+      transform: scale(2.2);
+    }
+
+    /* Water-drop drip decorations on featured card */
+    .drip-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: rgba(107,124,92,0.25);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    }
+    .drip-dot:nth-child(1) { animation: drip 2.4s 0s ease-in-out infinite; top: 12px; right: 24px; }
+    .drip-dot:nth-child(2) { animation: drip 2.4s 0.8s ease-in-out infinite; top: 12px; right: 40px; }
+    .drip-dot:nth-child(3) { animation: drip 2.4s 1.6s ease-in-out infinite; top: 12px; right: 56px; }
+
+    /* ─── Botanical leaf bg accent ─── */
+    .leaf-bg {
+      position: absolute;
+      opacity: 0.06;
+      pointer-events: none;
+      animation: leaf-sway 5s ease-in-out infinite;
+    }
+
+    /* ─── Banner ─── */
+    .speed-banner {
+      background: linear-gradient(135deg, #3D4A2E 0%, #6B7C5C 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .speed-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='rgba(255,255,255,0.07)'/%3E%3C/svg%3E");
+    }
+
+    /* ─── Testimonials slider ─── */
+    .testimonials-track {
+      display: flex;
+      gap: 1.25rem;
+      transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .testimonial-card {
+      flex: 0 0 calc(100% - 2rem);
+      max-width: 380px;
+      background: #fff;
+      border-radius: 1.75rem;
+      padding: 1.75rem;
+      border: 1px solid rgba(201,185,154,0.25);
+      box-shadow: 0 4px 24px rgba(44,44,44,0.07);
+    }
+    @media (min-width: 640px) {
+      .testimonial-card { flex: 0 0 340px; }
+    }
+
+    /* ─── Form ─── */
+    .form-field {
+      background: #fff;
+      border: 1.5px solid rgba(201,185,154,0.4);
+      border-radius: 0.85rem;
+      padding: 0.75rem 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: #2C2C2C;
+      width: 100%;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+    .form-field:focus {
+      border-color: #6B7C5C;
+      box-shadow: 0 0 0 3px rgba(107,124,92,0.15);
+    }
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #3D4A2E;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+    .pet-type-btn {
+      flex: 1;
+      padding: 0.7rem 1rem;
+      border-radius: 0.85rem;
+      border: 1.5px solid rgba(201,185,154,0.4);
+      background: #fff;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #2C2C2C;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .pet-type-btn.active {
+      background: #6B7C5C;
+      border-color: #6B7C5C;
+      color: #F7F4EE;
+    }
+
+    /* ─── Footer botanical ─── */
+    .footer-leaf {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    /* ─── Utility ─── */
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6B7C5C;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-eyebrow::before,
+    .section-eyebrow::after {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1.5px;
+      background: #6B7C5C;
+      opacity: 0.6;
+    }
+
+    /* Stars */
+    .stars { color: #C9A44A; letter-spacing: 1px; }
+
+    /* Nav link hover underline */
+    .nav-link {
+      position: relative;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #3D4A2E;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1.5px;
+      background: #6B7C5C;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Form success */
+    #form-success {
+      display: none;
+    }
+
+    /* Mobile menu */
+    #mobile-menu {
+      display: none;
+      background: rgba(247,244,238,0.97);
+      backdrop-filter: blur(14px);
+    }
+    #mobile-menu.open { display: block; }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════
+     FLOATING HEADER
+═══════════════════════════════════ -->
+<header id="site-header" class="fixed top-0 left-0 right-0 z-50">
+  <nav class="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2 group" aria-label="Willow & Whiskers Home">
+      <!-- Leaf SVG icon -->
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+        <ellipse cx="16" cy="16" rx="11" ry="14" transform="rotate(-20 16 16)" fill="#6B7C5C" opacity="0.18"/>
+        <path d="M10 24 Q14 10 24 8 Q22 18 10 24Z" fill="#6B7C5C"/>
+        <path d="M16 22 Q17 16 22 12" stroke="#F7F4EE" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+        <circle cx="11" cy="26" r="2" fill="#6B7C5C" opacity="0.4"/>
+      </svg>
+      <span class="font-display font-semibold text-sage-dark text-[1.05rem] leading-tight">
+        Willow<span class="text-sage"> & </span>Whiskers
+      </span>
+    </a>
+
+    <!-- Desktop nav -->
+    <div class="hidden md:flex items-center gap-7">
+      <a href="#services"     class="nav-link">Services</a>
+      <a href="#how-it-works" class="nav-link">How It Works</a>
+      <a href="#reviews"      class="nav-link">Reviews</a>
+      <a href="tel:+15551234567" class="nav-link flex items-center gap-1.5">
+        <i class="fa-solid fa-phone text-sage text-xs"></i>
+        Quick Contact
+      </a>
+      <div class="pulse-wrap">
+        <a href="#book" class="btn-paw text-sm">
+          <span class="paw-icon"><i class="fa-solid fa-paw"></i></span>
+          Book an Appointment
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5 p-2 rounded-xl" aria-label="Open menu">
+      <span class="w-5 h-0.5 bg-sage-dark rounded transition-all duration-300 origin-center" id="bar1"></span>
+      <span class="w-5 h-0.5 bg-sage-dark rounded transition-all duration-300" id="bar2"></span>
+      <span class="w-5 h-0.5 bg-sage-dark rounded transition-all duration-300 origin-center" id="bar3"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden border-t border-tan/30">
+    <div class="px-5 py-5 flex flex-col gap-4">
+      <a href="#services"     class="nav-link py-1 text-base" onclick="closeMobileMenu()">Services</a>
+      <a href="#how-it-works" class="nav-link py-1 text-base" onclick="closeMobileMenu()">How It Works</a>
+      <a href="#reviews"      class="nav-link py-1 text-base" onclick="closeMobileMenu()">Reviews</a>
+      <a href="tel:+15551234567" class="nav-link py-1 text-base flex items-center gap-2" onclick="closeMobileMenu()">
+        <i class="fa-solid fa-phone text-sage"></i> Quick Contact
+      </a>
+      <a href="#book" class="btn-paw justify-center mt-1" onclick="closeMobileMenu()">
+        <span class="paw-icon"><i class="fa-solid fa-paw"></i></span>
+        Book an Appointment
+      </a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ═══════════════════════════════════
+     HERO
+═══════════════════════════════════ -->
+<section class="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden">
+  <!-- Background botanical shapes -->
+  <svg class="leaf-bg w-80 h-80 -top-20 -right-20 md:w-[500px] md:h-[500px]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="position:absolute;top:-80px;right:-80px;z-index:0;">
+    <path d="M40 180 Q80 20 180 40 Q160 120 40 180Z" fill="#6B7C5C"/>
+    <path d="M80 160 Q100 60 160 70" stroke="#3D4A2E" stroke-width="2" fill="none" opacity="0.4"/>
+  </svg>
+  <svg class="leaf-bg w-48 -bottom-10 -left-10 opacity-[0.04]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="position:absolute;bottom:-40px;left:-40px;z-index:0;animation-delay:2s;">
+    <ellipse cx="100" cy="100" rx="60" ry="90" transform="rotate(30 100 100)" fill="#6B7C5C"/>
+  </svg>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-5 md:px-8">
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+
+      <!-- Text -->
+      <div>
+        <div class="reveal section-eyebrow mb-5">Mobile Grooming · Doorstep Service</div>
+
+        <h1 class="reveal reveal-delay-1 font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-warm-gray leading-[1.08] tracking-tight mb-6">
+          Premium, Gentle<br/>
+          <span class="text-sage italic">Grooming</span> Brought<br/>
+          Directly to Your<br/>
+          <span class="relative inline-block">
+            Doorstep
+            <svg class="absolute -bottom-1 left-0 w-full" height="6" viewBox="0 0 200 6" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+              <path d="M0 5 Q50 1 100 4 Q150 7 200 3" stroke="#6B7C5C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </h1>
+
+        <p class="reveal reveal-delay-2 font-body text-base md:text-lg text-warm-gray/70 mb-8 max-w-lg leading-relaxed">
+          A stress-free, spa-worthy experience for your fur baby — no waiting rooms, no overwhelm. Our certified stylists arrive in our fully-equipped mobile salon so your pet is pampered in comfort, on their turf.
+        </p>
+
+        <div class="reveal reveal-delay-3 flex flex-wrap gap-3 mb-8">
+          <div class="pulse-wrap">
+            <a href="#book" class="btn-paw px-7 py-3.5 text-[0.95rem]">
+              <span class="paw-icon"><i class="fa-solid fa-paw"></i></span>
+              Book a Groom
+            </a>
+          </div>
+          <a href="#services" class="btn-paw-outline px-7 py-3.5 text-[0.95rem]">
+            <i class="fa-solid fa-scissors text-sm"></i>
+            View Services
+          </a>
+        </div>
+
+        <!-- Trust pills -->
+        <div class="reveal reveal-delay-4 flex flex-wrap gap-3">
+          <span class="inline-flex items-center gap-1.5 bg-white border border-tan/30 rounded-full px-4 py-1.5 text-xs font-medium text-sage-dark shadow-card">
+            <i class="fa-solid fa-shield-heart text-sage text-xs"></i> Insured & Certified
+          </span>
+          <span class="inline-flex items-center gap-1.5 bg-white border border-tan/30 rounded-full px-4 py-1.5 text-xs font-medium text-sage-dark shadow-card">
+            <i class="fa-solid fa-star text-amber-400 text-xs"></i> 5-Star Rated
+          </span>
+          <span class="inline-flex items-center gap-1.5 bg-white border border-tan/30 rounded-full px-4 py-1.5 text-xs font-medium text-sage-dark shadow-card">
+            <i class="fa-solid fa-van-shuttle text-sage text-xs"></i> Fully Mobile
+          </span>
+        </div>
+      </div>
+
+      <!-- Hero image -->
+      <div class="reveal reveal-delay-2 relative">
+        <div class="hero-img-wrap aspect-[4/4.5] md:aspect-[4/4] animate-float-slow" style="border-radius:2.5rem;overflow:hidden;position:relative;">
+          <img
+            src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80&fit=crop"
+            alt="Happy golden retriever being pampered with a professional grooming session"
+            class="w-full h-full object-cover"
+            loading="eager"
+            style="border-radius:2.5rem;"
+          />
+        </div>
+
+        <!-- Floating badge -->
+        <div class="absolute -bottom-5 -left-4 md:-left-10 bg-white rounded-3xl px-5 py-3.5 shadow-card-hover border border-tan/20 flex items-center gap-3 animate-float">
+          <div class="w-10 h-10 rounded-2xl bg-sage/10 flex items-center justify-center">
+            <i class="fa-solid fa-house text-sage"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-warm-gray text-sm">At Your Home</div>
+            <div class="text-xs text-warm-gray/55">Zero travel stress for pets</div>
+          </div>
+        </div>
+
+        <!-- Second badge -->
+        <div class="absolute -top-3 -right-2 md:-right-8 bg-sage-dark text-cream rounded-2xl px-4 py-3 shadow-card-hover flex items-center gap-2.5 animate-float" style="animation-delay:1.5s;">
+          <i class="fa-solid fa-certificate text-tan text-lg"></i>
+          <div>
+            <div class="font-semibold text-xs">Certified</div>
+            <div class="text-[0.7rem] opacity-75">Pet Stylists</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     SERVICES BENTO GRID
+═══════════════════════════════════ -->
+<section id="services" class="py-20 md:py-28 relative overflow-hidden">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="position:absolute;top:40px;left:-60px;width:320px;opacity:0.04;pointer-events:none;animation:leaf-sway 7s ease-in-out infinite;">
+    <path d="M30 170 Q70 20 170 30 Q150 110 30 170Z" fill="#6B7C5C"/>
+  </svg>
+
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="text-center mb-14">
+      <div class="reveal section-eyebrow mb-4 justify-center">What We Offer</div>
+      <h2 class="reveal reveal-delay-1 font-display text-4xl md:text-5xl font-bold text-warm-gray">
+        Every Service, <em class="text-sage not-italic">Tailored</em>
+      </h2>
+      <p class="reveal reveal-delay-2 mt-4 text-warm-gray/65 text-lg max-w-xl mx-auto">
+        From fluffy baths to precise trims, each service is performed with calm, patient hands — in the comfort of your driveway.
+      </p>
+    </div>
+
+    <!-- Bento grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- Card 1: Full Bath – large featured -->
+      <div class="service-card sm:col-span-2 lg:col-span-2 reveal" style="background:linear-gradient(135deg,#3D4A2E 0%,#5A6E49 100%);">
+        <div class="drip-dot"></div>
+        <div class="drip-dot"></div>
+        <div class="drip-dot"></div>
+        <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mb-5">
+          <i class="fa-solid fa-shower text-2xl text-white"></i>
+        </div>
+        <h3 class="font-display text-2xl font-semibold text-white mb-2">Full-Service Bath & Brush</h3>
+        <p class="text-white/70 text-sm leading-relaxed max-w-sm">
+          Gentle, hypoallergenic shampoo and conditioner, thorough blow-dry, full brush-out, and a spritz of our signature grooming mist. Your pup leaves smelling like a dream.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="text-xs bg-white/12 text-white rounded-full px-3 py-1">All Breeds</span>
+          <span class="text-xs bg-white/12 text-white rounded-full px-3 py-1">Hypoallergenic Products</span>
+          <span class="text-xs bg-white/12 text-white rounded-full px-3 py-1">Aromatherapy Option</span>
+        </div>
+        <div class="mt-6">
+          <img
+            src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=700&q=75&fit=crop"
+            alt="Dog being bathed in mobile grooming van"
+            class="w-full h-48 object-cover rounded-2xl opacity-80"
+            loading="lazy"
+          />
+        </div>
+      </div>
+
+      <!-- Card 2: Precision Grooming -->
+      <div class="service-card reveal reveal-delay-1">
+        <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-scissors text-xl text-sage"></i>
+        </div>
+        <h3 class="font-display text-xl font-semibold text-warm-gray mb-2">Precision Grooming &amp; Styling</h3>
+        <p class="text-warm-gray/65 text-sm leading-relaxed">
+          Hand-scissored haircuts, breed-standard trims, and creative styling. We take our time — never rushed — for a finish you'll love.
+        </p>
+        <div class="mt-4 pt-4 border-t border-tan/20 text-xs text-sage font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-award text-xs"></i> Breed Specialist Available
+        </div>
+      </div>
+
+      <!-- Card 3: Cat Grooming -->
+      <div class="service-card reveal reveal-delay-2">
+        <div class="w-12 h-12 rounded-2xl bg-tan/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-cat text-xl text-sage-dark"></i>
+        </div>
+        <h3 class="font-display text-xl font-semibold text-warm-gray mb-2">Specialty Cat Grooming</h3>
+        <p class="text-warm-gray/65 text-sm leading-relaxed">
+          Whisker-safe, stress-minimized sessions for your feline royalty. We use calming techniques and cat-specific tools. Deshedding included.
+        </p>
+        <div class="mt-4 pt-4 border-t border-tan/20 text-xs text-sage font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-heart text-xs"></i> Anxiety-Free Approach
+        </div>
+      </div>
+
+      <!-- Card 4: Luxury Paw Treatment -->
+      <div class="service-card reveal reveal-delay-3" style="background:#F0EDE6;">
+        <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-paw text-xl text-sage"></i>
+        </div>
+        <h3 class="font-display text-xl font-semibold text-warm-gray mb-2">Luxury Paw Pad Treatment</h3>
+        <p class="text-warm-gray/65 text-sm leading-relaxed">
+          Moisturizing paw balm massage, pad buffing, and conditioning for cracked or calloused paws. Pairs perfectly with any service.
+        </p>
+      </div>
+
+      <!-- Card 5: Nail & Ear Add-ons -->
+      <div class="service-card reveal reveal-delay-4">
+        <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-plus text-xl text-sage"></i>
+        </div>
+        <h3 class="font-display text-xl font-semibold text-warm-gray mb-2">Add-On Treatments</h3>
+        <ul class="space-y-2.5 mt-3">
+          <li class="flex items-center gap-2.5 text-sm text-warm-gray/70">
+            <i class="fa-solid fa-check-circle text-sage text-xs"></i> Nail Trim & File
+          </li>
+          <li class="flex items-center gap-2.5 text-sm text-warm-gray/70">
+            <i class="fa-solid fa-check-circle text-sage text-xs"></i> Ear Cleaning & Plucking
+          </li>
+          <li class="flex items-center gap-2.5 text-sm text-warm-gray/70">
+            <i class="fa-solid fa-check-circle text-sage text-xs"></i> Teeth Brushing
+          </li>
+          <li class="flex items-center gap-2.5 text-sm text-warm-gray/70">
+            <i class="fa-solid fa-check-circle text-sage text-xs"></i> Blueberry Facial Scrub
+          </li>
+          <li class="flex items-center gap-2.5 text-sm text-warm-gray/70">
+            <i class="fa-solid fa-check-circle text-sage text-xs"></i> De-shedding Treatment
+          </li>
+        </ul>
+      </div>
+
+      <!-- Card 6: Van image -->
+      <div class="service-card reveal reveal-delay-5 !p-0 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1586671267731-da2cf3ceeb80?w=600&q=75&fit=crop"
+          alt="Professional mobile pet grooming van"
+          class="w-full h-full object-cover min-h-[200px]"
+          loading="lazy"
+          style="border-radius:1.75rem;"
+        />
+        <div class="absolute inset-0 flex flex-col justify-end p-5" style="background:linear-gradient(to top,rgba(61,74,46,0.7) 0%,transparent 60%);">
+          <span class="text-white font-semibold text-sm">Our Fully-Equipped</span>
+          <span class="text-white/80 text-xs">Mobile Grooming Salon</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     SPEED-TO-LEAD BANNER
+═══════════════════════════════════ -->
+<section class="speed-banner py-14 md:py-20 relative overflow-hidden">
+  <div class="max-w-5xl mx-auto px-5 md:px-8 text-center relative z-10">
+    <div class="reveal inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-5 py-2 mb-6">
+      <i class="fa-solid fa-bolt text-amber-300 text-xs animate-bounce"></i>
+      <span class="text-white/90 text-xs font-semibold tracking-widest uppercase">Instant Response Promise</span>
+    </div>
+    <h2 class="reveal reveal-delay-1 font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-5 leading-tight">
+      Missed Our Call?<br/>
+      <em class="not-italic text-tan">We'll Text You Immediately.</em>
+    </h2>
+    <p class="reveal reveal-delay-2 text-white/75 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-8">
+      We're often in the van pampering a pup when you call — so our <strong class="text-white">Missed Call Text-Back</strong> system fires off a friendly message right away to keep your spot from slipping. No hold music, no voicemail void.
+    </p>
+    <div class="reveal reveal-delay-3 flex flex-wrap justify-center gap-6">
+      <div class="flex items-center gap-3 text-white/90">
+        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+          <i class="fa-solid fa-phone-slash text-tan"></i>
+        </div>
+        <span class="text-sm font-medium">You Call & Miss Us</span>
+      </div>
+      <div class="text-white/30 text-2xl self-center">→</div>
+      <div class="flex items-center gap-3 text-white/90">
+        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+          <i class="fa-solid fa-comment-dots text-tan"></i>
+        </div>
+        <span class="text-sm font-medium">Auto Text Sent in Seconds</span>
+      </div>
+      <div class="text-white/30 text-2xl self-center">→</div>
+      <div class="flex items-center gap-3 text-white/90">
+        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+          <i class="fa-solid fa-calendar-check text-tan"></i>
+        </div>
+        <span class="text-sm font-medium">Spot Secured for You</span>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-4 mt-10">
+      <a href="tel:+15551234567" class="inline-flex items-center gap-2.5 bg-white text-sage-dark font-semibold text-sm rounded-full px-8 py-3.5 hover:bg-cream transition-colors shadow-sage-glow">
+        <i class="fa-solid fa-phone-volume text-sage"></i>
+        Call or Text Us Now
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     HOW IT WORKS / BOOKING POLICY
+═══════════════════════════════════ -->
+<section id="how-it-works" class="py-20 md:py-28 relative overflow-hidden">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="position:absolute;bottom:-40px;right:-40px;width:300px;opacity:0.05;pointer-events:none;animation:leaf-sway 6s ease-in-out 1s infinite;">
+    <path d="M30 170 Q70 20 170 30 Q150 110 30 170Z" fill="#6B7C5C"/>
+  </svg>
+
+  <div class="max-w-6xl mx-auto px-5 md:px-8">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+      <!-- Image -->
+      <div class="reveal order-2 lg:order-1">
+        <div style="border-radius:2.5rem;overflow:hidden;" class="aspect-[4/4.5] animate-float-slow">
+          <img
+            src="https://images.unsplash.com/photo-1544568100-847a948585b9?w=700&q=80&fit=crop"
+            alt="Happy dog enjoying mobile grooming service at home"
+            class="w-full h-full object-cover"
+            loading="lazy"
+          />
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="order-1 lg:order-2">
+        <div class="reveal section-eyebrow mb-4">Transparent Process</div>
+        <h2 class="reveal reveal-delay-1 font-display text-4xl md:text-5xl font-bold text-warm-gray mb-6">
+          Simple, Trusted<br/><em class="text-sage not-italic">Booking</em>
+        </h2>
+        <p class="reveal reveal-delay-2 text-warm-gray/65 text-base leading-relaxed mb-10">
+          We believe in clarity and calm from the very first message. Here's exactly how your pet's pampering session comes together — no surprises, just exceptional service.
+        </p>
+
+        <!-- Steps -->
+        <div class="space-y-6">
+          <!-- Step 1 -->
+          <div class="reveal reveal-delay-1 flex gap-5 items-start group">
+            <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:bg-sage/20">
+              <i class="fa-solid fa-comment-sms text-sage text-lg"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-warm-gray text-base mb-1">Message or Call to Book</h4>
+              <p class="text-warm-gray/60 text-sm leading-relaxed">Reach us via text, call, or DM on socials. We'll confirm your preferred date and discuss your pet's needs in minutes.</p>
+            </div>
+          </div>
+
+          <div class="w-px h-5 bg-tan/30 ml-6"></div>
+
+          <!-- Step 2 -->
+          <div class="reveal reveal-delay-2 flex gap-5 items-start group">
+            <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:bg-sage/20">
+              <i class="fa-solid fa-shield-check text-sage text-lg"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-warm-gray text-base mb-1">Secure with a Deposit</h4>
+              <p class="text-warm-gray/60 text-sm leading-relaxed">A small, refundable-if-rescheduled deposit is required to confirm your appointment. This ensures your time slot is exclusively yours.</p>
+              <span class="inline-flex mt-2 items-center gap-1 text-xs font-medium text-sage bg-sage/8 rounded-full px-3 py-1">
+                <i class="fa-solid fa-lock text-[0.6rem]"></i> Secures your spot
+              </span>
+            </div>
+          </div>
+
+          <div class="w-px h-5 bg-tan/30 ml-6"></div>
+
+          <!-- Step 3 -->
+          <div class="reveal reveal-delay-3 flex gap-5 items-start group">
+            <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:bg-sage/20">
+              <i class="fa-solid fa-van-shuttle text-sage text-lg"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-warm-gray text-base mb-1">We Arrive at Your Door</h4>
+              <p class="text-warm-gray/60 text-sm leading-relaxed">Our fully-equipped mobile salon pulls up right to your home. Your pet never leaves the neighbourhood — and leaves smelling incredible.</p>
+            </div>
+          </div>
+
+          <div class="w-px h-5 bg-tan/30 ml-6"></div>
+
+          <!-- Step 4 -->
+          <div class="reveal reveal-delay-4 flex gap-5 items-start group">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-star text-amber-400 text-lg"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-warm-gray text-base mb-1">Leave a Happy Review</h4>
+              <p class="text-warm-gray/60 text-sm leading-relaxed">We'll send a follow-up to make sure everything was perfect — and love when happy pet parents share the love online!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     TESTIMONIALS
+═══════════════════════════════════ -->
+<section id="reviews" class="py-20 md:py-28 relative overflow-hidden" style="background:#F0EDE6;">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="text-center mb-12">
+      <div class="reveal section-eyebrow mb-4 justify-center">Happy Pet Parents</div>
+      <h2 class="reveal reveal-delay-1 font-display text-4xl md:text-5xl font-bold text-warm-gray">
+        They Love Us.<br/><em class="text-sage not-italic">Their Pets Do Too.</em>
+      </h2>
+    </div>
+
+    <!-- Stars summary -->
+    <div class="reveal reveal-delay-2 flex items-center justify-center gap-4 mb-10">
+      <div class="text-5xl font-display font-bold text-warm-gray">5.0</div>
+      <div>
+        <div class="stars text-2xl">★★★★★</div>
+        <div class="text-warm-gray/55 text-sm">From 120+ pet parents</div>
+      </div>
+    </div>
+
+    <!-- Slider wrapper -->
+    <div class="relative overflow-hidden" id="testimonials-viewport">
+      <div class="testimonials-track" id="testimonials-track">
+
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card">
+          <div class="flex gap-1 mb-4 stars text-lg">★★★★★</div>
+          <p class="text-warm-gray/75 text-sm leading-relaxed mb-5">
+            "Absolutely incredible service. Biscuit used to shake at the groomer but was totally relaxed the whole time. The fact that it's done at our home makes ALL the difference. Will never go back to a salon!"
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-sage/20 flex items-center justify-center font-bold text-sage">S</div>
+            <div>
+              <div class="font-semibold text-sm text-warm-gray">Sarah M.</div>
+              <div class="text-xs text-warm-gray/50">Golden Retriever mom</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card">
+          <div class="flex gap-1 mb-4 stars text-lg">★★★★★</div>
+          <p class="text-warm-gray/75 text-sm leading-relaxed mb-5">
+            "They did an amazing job with my Persian cat who hates being touched. The stylist was SO patient and calm. Jasper came inside looking like a show cat. The deposit policy makes total sense — very professional."
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-sage/20 flex items-center justify-center font-bold text-sage">L</div>
+            <div>
+              <div class="font-semibold text-sm text-warm-gray">Laura T.</div>
+              <div class="text-xs text-warm-gray/50">Persian cat owner</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card">
+          <div class="flex gap-1 mb-4 stars text-lg">★★★★★</div>
+          <p class="text-warm-gray/75 text-sm leading-relaxed mb-5">
+            "I missed their call and got a text within 30 seconds! Ended up booking the same week. The grooming itself was gorgeous — my doodle's best haircut ever. The van is spotless and professional."
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-sage/20 flex items-center justify-center font-bold text-sage">D</div>
+            <div>
+              <div class="font-semibold text-sm text-warm-gray">Daniel R.</div>
+              <div class="text-xs text-warm-gray/50">Goldendoodle dad</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 4 -->
+        <div class="testimonial-card">
+          <div class="flex gap-1 mb-4 stars text-lg">★★★★★</div>
+          <p class="text-warm-gray/75 text-sm leading-relaxed mb-5">
+            "Both my dogs got the full service treatment and I genuinely could not believe how good they looked and smelled. Worth every penny. The paw treatment add-on is a must if your pup has dry pads!"
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-sage/20 flex items-center justify-center font-bold text-sage">P</div>
+            <div>
+              <div class="font-semibold text-sm text-warm-gray">Priya K.</div>
+              <div class="text-xs text-warm-gray/50">Two-dog household</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 5 -->
+        <div class="testimonial-card">
+          <div class="flex gap-1 mb-4 stars text-lg">★★★★★</div>
+          <p class="text-warm-gray/75 text-sm leading-relaxed mb-5">
+            "As a first-time pet owner I was nervous about grooming but Willow & Whiskers made the whole thing feel so seamless. They explained everything beforehand and my puppy loved the experience!"
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-sage/20 flex items-center justify-center font-bold text-sage">J</div>
+            <div>
+              <div class="font-semibold text-sm text-warm-gray">Jamie O.</div>
+              <div class="text-xs text-warm-gray/50">First-time puppy parent</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Slider controls -->
+    <div class="flex items-center justify-center gap-4 mt-8">
+      <button id="prev-btn" onclick="prevSlide()" aria-label="Previous" class="w-11 h-11 rounded-full border border-tan/30 bg-white flex items-center justify-center text-sage-dark hover:bg-sage hover:text-white hover:border-sage transition-all">
+        <i class="fa-solid fa-chevron-left text-sm"></i>
+      </button>
+      <div id="dots" class="flex gap-2"></div>
+      <button id="next-btn" onclick="nextSlide()" aria-label="Next" class="w-11 h-11 rounded-full border border-tan/30 bg-white flex items-center justify-center text-sage-dark hover:bg-sage hover:text-white hover:border-sage transition-all">
+        <i class="fa-solid fa-chevron-right text-sm"></i>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     CONTACT / BOOKING FORM
+═══════════════════════════════════ -->
+<section id="book" class="py-20 md:py-28 relative overflow-hidden">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="position:absolute;top:-60px;right:-80px;width:380px;opacity:0.04;pointer-events:none;animation:leaf-sway 8s ease-in-out 0.5s infinite;">
+    <path d="M40 180 Q80 20 180 40 Q160 120 40 180Z" fill="#6B7C5C"/>
+  </svg>
+
+  <div class="max-w-6xl mx-auto px-5 md:px-8">
+    <div class="grid lg:grid-cols-5 gap-12 items-start">
+
+      <!-- Left: info -->
+      <div class="lg:col-span-2">
+        <div class="reveal section-eyebrow mb-4">Get in Touch</div>
+        <h2 class="reveal reveal-delay-1 font-display text-4xl md:text-5xl font-bold text-warm-gray mb-5">
+          Book Your<br/><em class="text-sage not-italic">Session</em> Today
+        </h2>
+        <p class="reveal reveal-delay-2 text-warm-gray/65 text-base leading-relaxed mb-8">
+          Fill out the form and we'll reach out within a few hours to confirm your appointment. A deposit is required to finalize your booking.
+        </p>
+
+        <div class="reveal reveal-delay-3 space-y-5">
+          <a href="tel:+15551234567" class="flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center group-hover:bg-sage/20 transition-colors">
+              <i class="fa-solid fa-phone text-sage"></i>
+            </div>
+            <div>
+              <div class="text-xs text-warm-gray/50 font-medium uppercase tracking-wide">Call or Text</div>
+              <div class="font-semibold text-warm-gray">(555) 123-4567</div>
+            </div>
+          </a>
+
+          <a href="mailto:hello@willowandwhiskers.com" class="flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center group-hover:bg-sage/20 transition-colors">
+              <i class="fa-solid fa-envelope text-sage"></i>
+            </div>
+            <div>
+              <div class="text-xs text-warm-gray/50 font-medium uppercase tracking-wide">Email Us</div>
+              <div class="font-semibold text-warm-gray">hello@willowandwhiskers.com</div>
+            </div>
+          </a>
+
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-sage/10 flex items-center justify-center">
+              <i class="fa-solid fa-clock text-sage"></i>
+            </div>
+            <div>
+              <div class="text-xs text-warm-gray/50 font-medium uppercase tracking-wide">Hours</div>
+              <div class="font-semibold text-warm-gray">Mon–Sat, 8AM–6PM</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social -->
+        <div class="reveal reveal-delay-4 flex gap-3 mt-8">
+          <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-xl bg-white border border-tan/30 flex items-center justify-center text-sage-dark hover:bg-sage hover:text-white hover:border-sage transition-all">
+            <i class="fa-brands fa-instagram text-sm"></i>
+          </a>
+          <a href="#" aria-label="Facebook" class="w-10 h-10 rounded-xl bg-white border border-tan/30 flex items-center justify-center text-sage-dark hover:bg-sage hover:text-white hover:border-sage transition-all">
+            <i class="fa-brands fa-facebook-f text-sm"></i>
+          </a>
+          <a href="#" aria-label="TikTok" class="w-10 h-10 rounded-xl bg-white border border-tan/30 flex items-center justify-center text-sage-dark hover:bg-sage hover:text-white hover:border-sage transition-all">
+            <i class="fa-brands fa-tiktok text-sm"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: form -->
+      <div class="lg:col-span-3 reveal reveal-delay-1">
+        <div class="bg-white rounded-4xl p-7 md:p-10 border border-tan/20 shadow-card">
+
+          <div id="form-success" class="text-center py-10">
+            <div class="w-16 h-16 rounded-full bg-sage/10 flex items-center justify-center mx-auto mb-4">
+              <i class="fa-solid fa-paw text-3xl text-sage"></i>
+            </div>
+            <h3 class="font-display text-2xl font-semibold text-warm-gray mb-2">Request Received!</h3>
+            <p class="text-warm-gray/65">We'll text you within a few hours to confirm. Get ready for the best groom of your pet's life! 🐾</p>
+          </div>
+
+          <form id="booking-form" onsubmit="handleSubmit(event)" novalidate>
+            <h3 class="font-display text-2xl font-semibold text-warm-gray mb-6">Request an Appointment</h3>
+
+            <!-- Pet type toggle -->
+            <div class="mb-5">
+              <label class="form-label">My Pet Is A</label>
+              <div class="flex gap-3">
+                <button type="button" class="pet-type-btn active" id="btn-dog" onclick="selectPet('dog')">
+                  <i class="fa-solid fa-dog"></i> Dog
+                </button>
+                <button type="button" class="pet-type-btn" id="btn-cat" onclick="selectPet('cat')">
+                  <i class="fa-solid fa-cat"></i> Cat
+                </button>
+              </div>
+              <input type="hidden" id="pet-type-input" name="petType" value="dog"/>
+            </div>
+
+            <!-- Name row -->
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="form-label" for="owner-name">Your Name</label>
+                <input type="text" id="owner-name" name="ownerName" class="form-field" placeholder="Jane Smith" required/>
+              </div>
+              <div>
+                <label class="form-label" for="pet-name">Pet's Name</label>
+                <input type="text" id="pet-name" name="petName" class="form-field" placeholder="Biscuit" required/>
+              </div>
+            </div>
+
+            <!-- Breed & size -->
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="form-label" for="breed">Breed</label>
+                <input type="text" id="breed" name="breed" class="form-field" placeholder="e.g. Golden Retriever" required/>
+              </div>
+              <div>
+                <label class="form-label" for="size">Pet Size</label>
+                <select id="size" name="size" class="form-field">
+                  <option value="">Select size…</option>
+                  <option>Extra Small (under 10 lbs)</option>
+                  <option>Small (10–25 lbs)</option>
+                  <option>Medium (25–50 lbs)</option>
+                  <option>Large (50–80 lbs)</option>
+                  <option>Extra Large (80+ lbs)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="form-label" for="phone">Phone / Text</label>
+                <input type="tel" id="phone" name="phone" class="form-field" placeholder="(555) 000-0000" required/>
+              </div>
+              <div>
+                <label class="form-label" for="preferred-date">Preferred Date</label>
+                <input type="date" id="preferred-date" name="preferredDate" class="form-field" required/>
+              </div>
+            </div>
+
+            <!-- Service -->
+            <div class="mb-4">
+              <label class="form-label" for="service">Service Interested In</label>
+              <select id="service" name="service" class="form-field">
+                <option value="">Choose a service…</option>
+                <option>Full-Service Bath & Brush</option>
+                <option>Precision Grooming & Styling</option>
+                <option>Specialty Cat Grooming</option>
+                <option>Bath + Haircut Combo</option>
+                <option>Add-Ons Only</option>
+                <option>Not Sure — Please Advise!</option>
+              </select>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-6">
+              <label class="form-label" for="notes">Special Notes (Optional)</label>
+              <textarea id="notes" name="notes" class="form-field resize-none" rows="3" placeholder="Any sensitivities, behavioural notes, or special requests…"></textarea>
+            </div>
+
+            <!-- Deposit notice -->
+            <div class="flex gap-3 p-4 bg-sage/6 rounded-2xl mb-6 border border-sage/15">
+              <i class="fa-solid fa-circle-info text-sage mt-0.5 shrink-0"></i>
+              <p class="text-xs text-sage-dark leading-relaxed">
+                <strong>Deposit Required:</strong> A deposit is needed to fully secure your appointment. We'll send payment details when confirming your booking via text.
+              </p>
+            </div>
+
+            <div class="pulse-wrap w-full">
+              <button type="submit" class="btn-paw w-full justify-center py-4 text-base">
+                <span class="paw-icon"><i class="fa-solid fa-paw"></i></span>
+                Send Booking Request
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════
+     FOOTER
+═══════════════════════════════════ -->
+<footer class="relative overflow-hidden py-14" style="background:#3D4A2E;">
+  <!-- Botanical decoration -->
+  <svg class="footer-leaf" viewBox="0 0 300 350" xmlns="http://www.w3.org/2000/svg" style="width:380px;bottom:0;right:0;position:absolute;">
+    <path d="M60 340 Q120 40 280 60 Q250 200 60 340Z" fill="#6B7C5C" opacity="0.5"/>
+    <path d="M120 300 Q150 100 240 110" stroke="#8A9E78" stroke-width="2" fill="none" opacity="0.4"/>
+    <ellipse cx="70" cy="310" rx="18" ry="25" transform="rotate(-30 70 310)" fill="#6B7C5C" opacity="0.3"/>
+  </svg>
+
+  <div class="max-w-7xl mx-auto px-5 md:px-8 relative z-10">
+    <div class="grid md:grid-cols-3 gap-10 mb-10">
+
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <svg width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="16" cy="16" rx="11" ry="14" transform="rotate(-20 16 16)" fill="#C9B99A" opacity="0.2"/>
+            <path d="M10 24 Q14 10 24 8 Q22 18 10 24Z" fill="#C9B99A"/>
+            <path d="M16 22 Q17 16 22 12" stroke="#F7F4EE" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+          </svg>
+          <span class="font-display font-semibold text-cream text-lg">Willow<span class="text-tan"> & </span>Whiskers</span>
+        </div>
+        <p class="text-cream/55 text-sm leading-relaxed max-w-xs">
+          Premium mobile pet grooming delivered with love, patience, and expertise — right to your doorstep.
+        </p>
+        <div class="flex gap-3 mt-5">
+          <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-xl border border-white/15 flex items-center justify-center text-cream/60 hover:text-white hover:border-white/40 transition-all">
+            <i class="fa-brands fa-instagram text-xs"></i>
+          </a>
+          <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-xl border border-white/15 flex items-center justify-center text-cream/60 hover:text-white hover:border-white/40 transition-all">
+            <i class="fa-brands fa-facebook-f text-xs"></i>
+          </a>
+          <a href="#" aria-label="TikTok" class="w-9 h-9 rounded-xl border border-white/15 flex items-center justify-center text-cream/60 hover:text-white hover:border-white/40 transition-all">
+            <i class="fa-brands fa-tiktok text-xs"></i>
+          </a>
+          <a href="#" aria-label="Google Reviews" class="w-9 h-9 rounded-xl border border-white/15 flex items-center justify-center text-cream/60 hover:text-white hover:border-white/40 transition-all">
+            <i class="fa-brands fa-google text-xs"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Hours -->
+      <div>
+        <h4 class="font-semibold text-cream text-sm mb-4 uppercase tracking-widest">Operating Hours</h4>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between text-cream/60">
+            <span>Monday – Friday</span>
+            <span class="text-cream/80">8:00 AM – 6:00 PM</span>
+          </div>
+          <div class="flex justify-between text-cream/60">
+            <span>Saturday</span>
+            <span class="text-cream/80">8:00 AM – 4:00 PM</span>
+          </div>
+          <div class="flex justify-between text-cream/60">
+            <span>Sunday</span>
+            <span class="text-sage-light">By Appointment</span>
+          </div>
+        </div>
+        <div class="mt-5 p-3 bg-white/5 rounded-xl border border-white/10 text-xs text-cream/50 leading-relaxed">
+          <i class="fa-solid fa-location-dot text-tan mr-1.5"></i>
+          Servicing within a 25-mile radius. Contact us to check your area.
+        </div>
+      </div>
+
+      <!-- Quick links + CTA -->
+      <div>
+        <h4 class="font-semibold text-cream text-sm mb-4 uppercase tracking-widest">Quick Links</h4>
+        <div class="space-y-2.5">
+          <a href="#services" class="block text-cream/60 text-sm hover:text-cream transition-colors">Our Services</a>
+          <a href="#how-it-works" class="block text-cream/60 text-sm hover:text-cream transition-colors">How It Works</a>
+          <a href="#reviews" class="block text-cream/60 text-sm hover:text-cream transition-colors">Reviews</a>
+          <a href="#book" class="block text-cream/60 text-sm hover:text-cream transition-colors">Book an Appointment</a>
+          <a href="tel:+15551234567" class="block text-cream/60 text-sm hover:text-cream transition-colors">
+            <i class="fa-solid fa-phone text-tan text-xs mr-2"></i>(555) 123-4567
+          </a>
+        </div>
+        <div class="mt-5">
+          <a href="#book" class="inline-flex items-center gap-2 bg-sage text-white text-sm font-semibold rounded-full px-5 py-2.5 hover:bg-sage-light transition-colors">
+            <i class="fa-solid fa-paw text-xs"></i> Book Now
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-cream/35 text-xs">
+      <span>© 2025 Willow & Whiskers Grooming. All rights reserved.</span>
+      <div class="flex gap-5">
+        <a href="#" class="hover:text-cream/60 transition-colors">Privacy Policy</a>
+        <a href="#" class="hover:text-cream/60 transition-colors">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+  /* ─── Scroll-reveal observer ─── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.classList.add('visible');
+        revealObserver.unobserve(el.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ─── Header scroll class ─── */
+  const header = document.getElementById('site-header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  /* ─── Mobile menu ─── */
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const bar1 = document.getElementById('bar1');
+  const bar2 = document.getElementById('bar2');
+  const bar3 = document.getElementById('bar3');
+  let menuOpen = false;
+
+  menuToggle.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+    bar1.style.transform = menuOpen ? 'translateY(6px) rotate(45deg)' : '';
+    bar2.style.opacity   = menuOpen ? '0' : '1';
+    bar3.style.transform = menuOpen ? 'translateY(-6px) rotate(-45deg)' : '';
+  });
+
+  function closeMobileMenu() {
+    menuOpen = false;
+    mobileMenu.classList.remove('open');
+    bar1.style.transform = '';
+    bar2.style.opacity   = '1';
+    bar3.style.transform = '';
+  }
+
+  /* ─── Pet type selector ─── */
+  function selectPet(type) {
+    document.getElementById('pet-type-input').value = type;
+    document.getElementById('btn-dog').classList.toggle('active', type === 'dog');
+    document.getElementById('btn-cat').classList.toggle('active', type === 'cat');
+  }
+
+  /* ─── Testimonials slider ─── */
+  let currentSlide = 0;
+  const track       = document.getElementById('testimonials-track');
+  const dotsEl      = document.getElementById('dots');
+  const cards       = track.querySelectorAll('.testimonial-card');
+  const totalSlides = cards.length;
+  let cardWidth     = 0;
+
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < totalSlides; i++) {
+      const d = document.createElement('button');
+      d.setAttribute('aria-label', `Go to review ${i + 1}`);
+      d.className = 'w-2 h-2 rounded-full transition-all duration-300 ' + (i === 0 ? 'bg-sage w-5' : 'bg-tan/50');
+      d.onclick = () => goTo(i);
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function updateDots() {
+    const dots = dotsEl.querySelectorAll('button');
+    dots.forEach((d, i) => {
+      d.className = 'w-2 h-2 rounded-full transition-all duration-300 ' + (i === currentSlide ? 'bg-sage !w-5' : 'bg-tan/50');
+    });
+  }
+
+  function getCardWidth() {
+    if (!cards[0]) return 340;
+    return cards[0].offsetWidth + 20;
+  }
+
+  function goTo(index) {
+    currentSlide = Math.max(0, Math.min(index, totalSlides - 1));
+    cardWidth    = getCardWidth();
+    track.style.transform = `translateX(-${currentSlide * cardWidth}px)`;
+    updateDots();
+  }
+
+  function nextSlide() { goTo((currentSlide + 1) % totalSlides); }
+  function prevSlide() { goTo((currentSlide - 1 + totalSlides) % totalSlides); }
+
+  // Auto-play
+  let autoplay = setInterval(nextSlide, 5000);
+  track.addEventListener('mouseenter', () => clearInterval(autoplay));
+  track.addEventListener('mouseleave', () => { autoplay = setInterval(nextSlide, 5000); });
+
+  // Touch swipe
+  let touchStartX = 0;
+  track.parentElement.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  track.parentElement.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) diff > 0 ? nextSlide() : prevSlide();
+  }, { passive: true });
+
+  buildDots();
+  window.addEventListener('resize', () => goTo(currentSlide));
+
+  /* ─── Form submission ─── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const form = document.getElementById('booking-form');
+    const success = document.getElementById('form-success');
+
+    // Basic validation
+    const required = form.querySelectorAll('[required]');
+    let valid = true;
+    required.forEach(field => {
+      if (!field.value.trim()) {
+        valid = false;
+        field.style.borderColor = '#e08080';
+        field.addEventListener('input', () => { field.style.borderColor = ''; }, { once: true });
+      }
+    });
+    if (!valid) return;
+
+    // Simulate submission
+    const btn = form.querySelector('[type=submit]');
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      form.style.display = 'none';
+      success.style.display = 'block';
+    }, 1200);
+  }
+
+  /* ─── Set min date on date input ─── */
+  const dateInput = document.getElementById('preferred-date');
+  if (dateInput) {
+    const today = new Date();
+    today.setDate(today.getDate() + 1);
+    dateInput.min = today.toISOString().split('T')[0];
+  }
+</script>
+
+</body>
+</html>
